@@ -27,6 +27,7 @@ jobs:
         env:
           PAYLOAD_B64: ${{ inputs.payload }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
         run: node video.mjs
       - name: Save to repository
         run: |
