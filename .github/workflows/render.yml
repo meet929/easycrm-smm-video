@@ -1,0 +1,45 @@
+name: render-reel
+on:
+  workflow_dispatch:
+    inputs:
+      payload:
+        description: "Сценарий видео (base64 JSON) — присылает Google Apps Script"
+        required: true
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: render-reel
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ffmpeg and fonts
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-inter >/dev/null
+      - name: Render video
+        env:
+          PAYLOAD_B64: ${{ inputs.payload }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node video.mjs
+      - name: Save to repository
+        run: |
+          git config user.name "easycrm-smm-bot"
+          git config user.email "easycrm-smm-bot@users.noreply.github.com"
+          # храним только последние 40 роликов
+          ls site/videos/*.mp4 2>/dev/null | sort | head -n -40 | while read f; do git rm -q --ignore-unmatch "$f" "${f%.mp4}.json"; done
+          git add site
+          git commit -q -m "video" || true
+          git push -q
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
