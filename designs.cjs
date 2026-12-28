@@ -154,6 +154,63 @@ story(s) {
   return `<div class="s ${dk ? 'dk' : ''}" style="width:1080px;height:1920px;padding:240px 80px 300px"><div class="mast"><b>easyCRM</b><span>${esc(s.tag || '')}</span></div><div style="flex:1"></div>${type === 'question' ? '<div class="quote">“</div>' : `<div class="kick">${esc(s.tag || '')}</div>`}
 <div class="t" style="font-size:${tl > 45 ? 104 : 124}px;margin-top:30px">${hl(s.title)}</div>${s.text ? `<div class="x" style="font-size:42px;margin-top:44px">${esc(s.text)}</div>` : ''}${btn ? `<div style="margin-top:60px"><span class="btn">${esc(btn)} →</span></div>` : ''}<div style="flex:1"></div><div class="ft"><span>@easycrm.kz</span></div></div>`;
 }};
+/* ===== D. «Ступени» — тёмно-синий и кремовый, контраст жирного и тонкого, объёмные ступени роста ===== */
+/** Объёмные ступени: n столбиков, последний — с шаром. Рисунок собственный, SVG. */
+const steps = (n, w, h, dark) => {
+  const bw = w / (n + 0.6), d = bw * 0.24; let o = '';
+  for (let k = 0; k < n; k++) {
+    const x = k * bw + 4, bh = (h - 150) * (0.24 + 0.76 * (k + 1) / n), y = h - bh, last = k === n - 1;
+    const f = last ? ['#7EA2FF', '#5B82EE', '#B9CCFF'] : dark ? ['#F8F4F1', '#BDB9C6', '#DCE4FF'] : ['#1C2246', '#0E1230', '#3557C9'];
+    const ww = bw * 0.72;
+    o += `<path d="M${x} ${y}h${ww}v${bh}h${-ww}z" fill="${f[0]}"/><path d="M${x + ww} ${y}l${d} ${-d * 0.7}v${bh + d}l${-d} 0z" fill="${f[1]}"/><path d="M${x} ${y}l${d} ${-d * 0.7}h${ww}l${-d} ${d * 0.7}z" fill="${f[2]}"/>`;
+    o += `<text x="${x + ww / 2}" y="${y + bw * 0.42}" text-anchor="middle" font-family="Jost,Manrope,sans-serif" font-weight="300" font-size="${bw * 0.3}" fill="${last || dark ? '#151A38' : '#F8F4F1'}">0${k + 1}</text>`;
+    if (last) o += `<circle cx="${x + ww / 2 + d / 2}" cy="${y - d * 0.35 - bw * 0.27}" r="${bw * 0.27}" fill="url(#ball)"/>`;
+  }
+  return `<svg class="huge" style="position:absolute;right:0;bottom:0" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><defs><radialGradient id="ball" cx=".68" cy=".35" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#9DB6FF"/><stop offset="1" stop-color="#3557C9"/></radialGradient></defs>${o}</svg>`;
+};
+/** В Jost нет казахских букв: такие тексты целиком набираются Manrope. */
+const kzc = s => /[әғқңөұүһі]/i.test([s.title, s.text, s.tag, s.button].concat(s.items || []).join(' ')) ? ' kz' : '';
+C.D = {
+fonts: "@import url('https://fonts.googleapis.com/css2?family=Jost:wght@300;500;700&family=Manrope:wght@300;500;600;700;800&display=swap');",
+css: `body{font-family:Manrope,sans-serif}
+.s{position:relative;overflow:hidden;display:flex;flex-direction:column;background:#151A38;color:#F8F4F1}
+.s.lt{background:#F8F4F1;color:#151A38}
+.s>*{position:relative}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:26px;font-weight:600}
+.lg{font-family:Jost,sans-serif;font-size:44px;letter-spacing:-.01em;font-weight:300}.lg b{font-weight:700}
+.kz .lg{font-family:Jost,sans-serif}
+.pill{display:inline-flex;align-items:center;gap:16px;align-self:flex-start;border:2px solid rgba(248,244,241,.24);border-radius:99px;padding:16px 30px;font-size:25px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#C9CBD8}
+.pill i{width:14px;height:14px;border-radius:50%;background:#7EA2FF}
+.lt .pill{border-color:#D6D0CA;color:#3557C9}.lt .pill i{background:#3557C9}
+.t{font-family:Jost,Manrope,sans-serif;font-weight:300;letter-spacing:-.03em;line-height:1.02}
+.hl{font-weight:700;text-transform:uppercase}
+.kz .t,.kz .li em{font-family:Manrope,sans-serif}.kz .hl{font-weight:800}
+.x{font-size:35px;line-height:1.45;font-weight:500;color:#C9CBD8}.lt .x{color:#4B4E66}
+.li{display:flex;gap:34px;align-items:center;background:#fff;border-radius:30px;padding:30px 36px;margin-bottom:20px;font-size:35px;line-height:1.25;font-weight:700}
+.li em{font-family:Jost,sans-serif;font-style:normal;font-weight:300;font-size:56px;color:#3557C9;flex:none;width:70px;line-height:1}
+.num{font-family:Jost,sans-serif;font-weight:300;letter-spacing:-.05em;line-height:.85;color:#7EA2FF}
+.rule{height:2px;background:rgba(248,244,241,.16)}.lt .rule{background:#E0DAD4}
+.btn{display:inline-block;font-size:40px;font-weight:800;color:#7EA2FF}.lt .btn{color:#3557C9}
+.ft{display:flex;justify-content:space-between;padding-top:24px;font-size:24px;font-weight:600;color:#A9ADC4}.lt .ft{color:#6B6566}
+`,
+post(s, i, total) {
+  const tl = plain(s.title).length, type = s.type, lt = type === 'text' || type === 'list';
+  const pill = (d) => `<div class="pill"><i></i>${esc(s.tag || d)}</div>`;
+  const x = (st) => s.text ? `<div class="x" style="${st || 'margin-top:34px;max-width:820px'}">${esc(s.text)}</div>` : '';
+  let body, bg = '';
+  if (type === 'cover') { bg = steps(5, 900, 500, true); body = `<div style="height:80px"></div>${pill('Разбор')}<div class="t" style="font-size:${tl > 50 ? 88 : 104}px;margin-top:40px">${hl(s.title)}</div>${x()}<div style="flex:1;min-height:440px"></div>`; }
+  else if (type === 'list') body = `<div style="height:70px"></div>${pill('По шагам')}<div class="t" style="font-size:${tl > 45 ? 68 : 80}px;margin:36px 0 46px">${hl(s.title)}</div>${(s.items || []).slice(0, 4).map((t, k) => `<div class="li"><em>0${k + 1}</em><div>${esc(t)}</div></div>`).join('')}<div style="flex:1"></div>`;
+  else if (type === 'stat') body = `<div style="flex:1"></div>${pill('В цифрах')}<div class="num" style="font-size:${String(s.stat).length > 5 ? 240 : 330}px;margin:60px 0 50px">${esc(s.stat)}</div><div class="rule"></div><div class="t" style="font-size:72px;margin-top:44px">${hl(s.title)}</div>${x()}<div style="flex:1"></div>`;
+  else if (type === 'cta') { bg = steps(4, 620, 400, true); body = `<div style="height:90px"></div>${pill('Следующий шаг')}<div class="t" style="font-size:${tl > 45 ? 86 : 100}px;margin-top:40px">${hl(s.title)}</div>${x()}<div style="margin-top:46px"><span class="btn">${esc(s.button || 'Бесплатный аудит')} →</span></div><div style="flex:1;min-height:330px"></div>`; }
+  else { bg = steps(4, 520, 330, false); body = `<div style="height:80px"></div>${pill('Суть')}<div class="t" style="font-size:${tl > 50 ? 78 : 92}px;margin-top:40px">${hl(s.title)}</div>${x('margin-top:40px;font-size:39px')}<div style="flex:1;min-height:300px"></div>`; }
+  return `<div class="s${lt ? ' lt' : ''}${kzc(s)}" style="width:1080px;height:1350px;padding:56px 72px 48px">${bg}<div class="top"><div class="lg"><b>easy</b>CRM</div><span>${N(i)} / ${N(total - 1)}</span></div>${body}${bg ? '' : '<div class="rule"></div><div class="ft"><span>@easycrm.kz</span><span>' + 'стр. ' + (i + 1) + '</span></div>'}</div>`;
+},
+story(s) {
+  const tl = plain(s.title).length, type = s.type || 'tip', lt = type === 'tip';
+  const btn = s.button || { question: 'Ответьте в директ', announce: 'Смотрите пост', cta: 'Написать в WhatsApp' }[type] || '';
+  return `<div class="s${lt ? ' lt' : ''}${kzc(s)}" style="width:1080px;height:1920px;padding:240px 80px 300px">${steps(5, 940, 620, !lt)}<div class="top"><div class="lg"><b>easy</b>CRM</div></div><div style="height:110px"></div><div class="pill"><i></i>${esc(s.tag || { question: 'Вопрос', announce: 'Сегодня в ленте', cta: 'Бесплатно' }[type] || 'Совет')}</div>
+<div class="t" style="font-size:${tl > 45 ? 100 : 118}px;margin-top:46px">${hl(s.title)}</div>${s.text ? `<div class="x" style="font-size:42px;margin-top:40px">${esc(s.text)}</div>` : ''}${btn ? `<div style="margin-top:50px"><span class="btn">${esc(btn)} →</span></div>` : ''}<div style="flex:1;min-height:330px"></div></div>`;
+}};
 const FIT = `<script>
 function fit(){
   document.querySelectorAll('.t').forEach(function(e){var f=parseFloat(getComputedStyle(e).fontSize),n=0;while(e.scrollWidth>e.clientWidth+2&&f>28&&n<80){f-=3;e.style.fontSize=f+'px';n++;}});
@@ -164,4 +221,4 @@ function fit(){
 }
 (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(fit);
 </script>`;
-module.exports = { DESIGNS: [C.B, C.A, C.C], FIT };
+module.exports = { DESIGNS: [C.B, C.A, C.C, C.D], FIT };
