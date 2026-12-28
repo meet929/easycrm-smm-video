@@ -5,7 +5,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { DESIGNS, FIT } = require('./designs.cjs');
+const { DESIGNS, FIT, kk_ } = require('./designs.cjs');
 
 const P = JSON.parse(Buffer.from(process.env.PAYLOAD_B64 || '', 'base64').toString('utf8'));
 const OUT = path.resolve('site/videos');
@@ -106,7 +106,7 @@ const BG = ['#0D0D0D', '#E9ECF3', '#F5F1E8', '#151A38'];
 function sceneImage(scene, i, n) {
   const d = DESIGNS[P.design % DESIGNS.length];
   const type = scene.type || (i === 0 ? 'cover' : i === n - 1 ? 'cta' : 'text');
-  const inner = d.post({ ...scene, type }, i, n).replace(/листайте →/gi, '');
+  const inner = kk_(d.post({ ...scene, type }, i, n).replace(/листайте →/gi, ''), P.lang);
   const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${d.fonts}*{margin:0;padding:0;box-sizing:border-box}${d.css}
 html,body{width:1080px;height:1920px;background:${BG[P.design % BG.length]};overflow:hidden}
 .wrap{position:absolute;left:0;top:165px;width:1080px;height:1350px}</style></head>
@@ -170,7 +170,17 @@ async function fetchBroll(query, i) {
   return null;
 }
 
+// Стиль сцен поверх видео под каждый дизайн: 0 «Плакат», 1 «Доска», 2 «Журнал», 3 «Ступени»
+const overlayCss = (di, kz) => ['',
+  `.lg i,.tag{background:#5B6CFF}.tag{color:#fff;transform:none;border-radius:12px}.t{text-transform:none;font-weight:800;line-height:1.05}.hl,.it b,.stat{color:#A9B5FF}.it{border-left:0;border-radius:18px}`,
+  `@import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,700;1,700&display=swap');.lg i{display:none}.lg,.t,.stat{font-family:Lora,serif;font-weight:700}.tag{background:none;padding:0;color:#E9DFCB;transform:none;font-weight:700;letter-spacing:.08em}.t{text-transform:none;line-height:1.08;letter-spacing:-.01em}.hl{font-style:italic}.hl,.it b,.stat{color:#E9DFCB}.it{border-left-color:#E9DFCB;font-weight:600}`,
+  `@import url('https://fonts.googleapis.com/css2?family=Jost:wght@300;500;700&family=Manrope:wght@300;600;700;800&display=swap');body{font-family:${kz ? 'Inter' : 'Manrope'},sans-serif}.g{background:linear-gradient(180deg,rgba(16,24,62,.88) 0%,rgba(16,24,62,.5) 32%,rgba(16,24,62,.05) 48%,rgba(16,24,62,.05) 62%,rgba(16,24,62,.85) 100%)}.lg i{display:none}.lg{font-family:Jost;font-weight:300;font-size:42px;gap:0}.lg b{font-weight:700}.tag{background:rgba(16,24,62,.45);color:#fff;border:2px solid rgba(255,255,255,.45);border-radius:99px;transform:none;font-weight:600;font-size:26px;letter-spacing:.08em}.t{font-family:${kz ? 'Inter' : 'Jost'};font-weight:300;text-transform:none;line-height:1.08;letter-spacing:-.01em}.hl{font-weight:700;text-transform:uppercase;color:#fff}.it{background:rgba(16,24,62,.75);border-left:0;border-radius:16px;font-weight:600}.it b{color:#7EA2FF}.stat{font-family:Jost;font-weight:700;color:#7EA2FF;letter-spacing:-.03em}`,
+][di] || '';
+
 function overlayImage(scene, i, n) {
+  const di = Math.abs(parseInt(P.design, 10) || 0) % 4;
+  const css = overlayCss(di, /[әғқңөұүһі]/i.test(JSON.stringify(scene)));
+  const imports = (css.match(/@import url\('[^']+'\);/g) || []).join('');
   const esc = (t) => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const hl = (t) => esc(t).replace(/\*([^*]+)\*/g, '<span class="hl">$1</span>');
   const title = String(scene.title || '').replace(/\*/g, '');
@@ -179,11 +189,11 @@ function overlayImage(scene, i, n) {
   if (scene.type === 'list' && scene.items?.length) extra = `<div class="items">${scene.items.map((t, k) => `<div class="it"><b>${k + 1}</b>${esc(t)}</div>`).join('')}</div>`;
   else if (scene.type === 'stat' && scene.stat) extra = `<div class="stat">${esc(scene.stat)}</div>`;
   const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@600;800;900&display=swap');
+${imports}@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;600;700;800;900&display=swap');
 *{margin:0;padding:0;box-sizing:border-box}html,body{width:1080px;height:1920px;background:transparent;overflow:hidden;font-family:Inter,'DejaVu Sans',sans-serif;color:#fff}
 .g{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.78) 0%,rgba(0,0,0,.35) 30%,rgba(0,0,0,0) 45%,rgba(0,0,0,0) 62%,rgba(0,0,0,.8) 100%)}
 .top{position:absolute;top:130px;left:80px;right:80px;display:flex;justify-content:space-between;align-items:center}
-.lg{display:flex;align-items:center;gap:14px;font-weight:900;font-size:36px;letter-spacing:-.02em}.lg i{width:40px;height:40px;border-radius:12px;background:#D8FF3C}
+.lg b{font-weight:inherit}.lg i{margin-right:14px}.lg{display:flex;align-items:center;font-weight:900;font-size:36px;letter-spacing:-.02em}.lg i{width:40px;height:40px;border-radius:12px;background:#D8FF3C}
 .n{font-size:26px;font-weight:600;opacity:.75}
 .box{position:absolute;top:250px;left:80px;right:80px}
 .tag{display:inline-block;background:#D8FF3C;color:#0D0D0D;font-weight:900;font-size:30px;padding:10px 20px;text-transform:uppercase;transform:rotate(-2deg)}
@@ -191,7 +201,8 @@ function overlayImage(scene, i, n) {
 .hl{color:#D8FF3C}
 .items{margin-top:40px;display:flex;flex-direction:column;gap:16px}.it{align-self:flex-start;display:flex;gap:18px;align-items:center;background:rgba(13,13,13,.72);border-left:6px solid #D8FF3C;padding:18px 26px;font-size:36px;font-weight:800}.it b{color:#D8FF3C}
 .stat{margin-top:30px;font-weight:900;font-size:220px;line-height:.9;color:#D8FF3C;letter-spacing:-.06em;text-shadow:0 6px 40px rgba(0,0,0,.5)}
-</style></head><body><div class="g"></div><div class="top"><div class="lg"><i></i>easyCRM</div><div class="n">${String(i + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}</div></div>
+${css.replace(/@import url\('[^']+'\);/g, '')}
+</style></head><body><div class="g"></div><div class="top"><div class="lg"><i></i><b>easy</b>CRM</div><div class="n">${String(i + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}</div></div>
 <div class="box">${scene.tag ? `<div class="tag">${esc(scene.tag)}</div>` : ''}${scene.type === 'stat' ? extra : ''}<div class="t">${hl(scene.title)}</div>${scene.type === 'stat' ? '' : extra}</div>
 <script>(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){var e=document.querySelector('.t'),f=parseFloat(getComputedStyle(e).fontSize),k=0;while(e.scrollWidth>e.clientWidth+2&&f>40&&k<60){f-=3;e.style.fontSize=f+'px';k++;}});</script></body></html>`;
   const h = path.join(TMP, `o${i}.html`), png = path.join(TMP, `o${i}.png`);

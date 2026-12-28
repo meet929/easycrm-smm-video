@@ -171,7 +171,7 @@ const steps = (n, w, h, dark) => {
 /** В Jost нет казахских букв: такие тексты целиком набираются Manrope. */
 const kzc = s => /[әғқңөұүһі]/i.test([s.title, s.text, s.tag, s.button].concat(s.items || []).join(' ')) ? ' kz' : '';
 C.D = {
-fonts: "@import url('https://fonts.googleapis.com/css2?family=Jost:wght@300;500;700&family=Manrope:wght@300;500;600;700;800&display=swap');",
+fonts: "@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;500;600;700;800&family=Jost:wght@300;500;700&family=Manrope:wght@300;500;600;700;800&display=swap');",
 css: `body{font-family:Manrope,sans-serif}
 .s{position:relative;overflow:hidden;display:flex;flex-direction:column;background:#151A38;color:#F8F4F1}
 .s.lt{background:#F8F4F1;color:#151A38}
@@ -184,7 +184,7 @@ css: `body{font-family:Manrope,sans-serif}
 .lt .pill{border-color:#D6D0CA;color:#3557C9}.lt .pill i{background:#3557C9}
 .t{font-family:Jost,Manrope,sans-serif;font-weight:300;letter-spacing:-.03em;line-height:1.02}
 .hl{font-weight:700;text-transform:uppercase}
-.kz .t,.kz .li em{font-family:Manrope,sans-serif}.kz .hl{font-weight:800}
+.kz,.kz .t,.kz .li em{font-family:Inter,sans-serif}.kz .hl{font-weight:800}
 .x{font-size:35px;line-height:1.45;font-weight:500;color:#C9CBD8}.lt .x{color:#4B4E66}
 .li{display:flex;gap:34px;align-items:center;background:#fff;border-radius:30px;padding:30px 36px;margin-bottom:20px;font-size:35px;line-height:1.25;font-weight:700}
 .li em{font-family:Jost,sans-serif;font-style:normal;font-weight:300;font-size:56px;color:#3557C9;flex:none;width:70px;line-height:1}
@@ -221,4 +221,11 @@ function fit(){
 }
 (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(fit);
 </script>`;
-module.exports = { DESIGNS: [C.B, C.A, C.C, C.D], FIT };
+/** Постоянные подписи дизайна («Следующий шаг», «стр. 2») на казахских слайдах. */
+const KK_ = { 'Бесплатный аудит': 'Тегін аудит', 'Бесплатно': 'Тегін', 'В цифрах': 'Сандармен', 'Вопрос': 'Сұрақ', 'Готово': 'Дайын', 'Задачи': 'Тапсырмалар', 'Заметка': 'Жазба', 'Заявка': 'Өтінім', 'Контакт': 'Байланыс', 'Написать в WhatsApp': 'WhatsApp-қа жазу', 'Новое': 'Жаңа', 'Ответьте в директ': 'Директке жазыңыз', 'Отчёт': 'Есеп', 'По шагам': 'Қадамдар', 'Разбор': 'Талдау', 'Решение': 'Шешім', 'Сделка': 'Мәміле', 'Сегодня в ленте': 'Бүгін лентада', 'Следующий шаг': 'Келесі қадам', 'Смотрите пост': 'Постты қараңыз', 'Совет': 'Кеңес', 'Суть': 'Негізгі ой', 'Тема номера': 'Басты тақырып', 'листайте': 'парақтаңыз', '· новая публикация': '· жаңа жарияланым', '· сейчас': '· қазір', 'Журнал о продажах': 'Сату журналы', 'сделка': 'мәміле' };
+function kk_(html, lang) {
+  if (lang !== 'kk') return html;
+  Object.keys(KK_).forEach(k => { html = html.replace(new RegExp('>(\\s*)' + k + '(?=\\s*(?:<|→|· |\\d))', 'g'), (m, a) => '>' + a + KK_[k]); });
+  return html.replace(/>стр\. (\d+)</g, '>$1-бет<');
+}
+module.exports = { DESIGNS: [C.B, C.A, C.C, C.D], FIT, kk_ };
